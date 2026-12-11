@@ -1,0 +1,10 @@
+# Power button = sleep/wake toggle (see /system/bin/powerkey.sh)
+service powerkey /system/bin/sh /system/bin/powerkey.sh
+    user root
+    group root input
+    seclabel u:r:su:s0
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    start powerkey

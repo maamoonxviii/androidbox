@@ -1,0 +1,61 @@
+# TV Box Remote. Works with plain `docker compose` and as a CasaOS app.
+# Placeholders between @ signs are filled in from config.env by scripts/60-dashboard.sh.
+# Listens only on localhost; `tailscale serve --bg --https=@DASH_HTTPS_PORT@ http://127.0.0.1:@DASH_LOCAL_PORT@`
+# publishes it as https://@SERVER_TS_NAME@:@DASH_HTTPS_PORT@ (tailnet only). HTTPS is needed for the low-latency
+# video player. It's also served directly on http://@SERVER_TS_IP@:@DASH_PORT@ (Tailscale-encrypted; the browser
+# uses a software video player there because the hardware one and app install need HTTPS).
+# Rebuild the image after Dockerfile changes: docker build -t tvbox-remote:latest @SERVER_DIR@
+# The password lives in @SERVER_DIR@/.env (DASH_PASS=...), never in git.
+
+name: tvbox-remote
+
+services:
+  tvbox-remote:
+    image: tvbox-remote:latest
+    container_name: tvbox-remote
+    restart: unless-stopped
+    env_file: @SERVER_DIR@/.env
+    environment:
+      # Home-network address first (fast), Tailscale as fallback. Reserve the box's IP in the router.
+      TVBOX_CANDIDATES: @BOX_LAN_IP@:@BOX_ADB_PORT@,@BOX_TS_IP@:@BOX_ADB_PORT@
+      TVBOX: @BOX_TS_IP@:@BOX_ADB_PORT@
+      PORT: "8080"
+      DATA: /data
+      # Only this address is accepted (blocks CSRF / DNS rebinding / WebSocket hijacking).
+      PUBLIC_ORIGINS: https://@SERVER_TS_NAME@:@DASH_HTTPS_PORT@,http://@SERVER_TS_IP@:@DASH_PORT@
+      # The dashboard is also served directly on http://@SERVER_TS_IP@:@DASH_PORT@ (software video player there).
+      HTTP_PORT: "8081"
+    ports:
+      - "127.0.0.1:@DASH_LOCAL_PORT@:8080"
+      - "@SERVER_TS_IP@:@DASH_PORT@:8081"
+    volumes:
+      - @SERVER_DIR@/dash:/opt/dash:ro
+      - @SERVER_DIR@/data:/data
+      - adbkeys:/root/.android
+    x-casaos:
+      ports:
+        - container: "8080"
+          description: {en_us: Remote control dashboard (published over Tailscale HTTPS)}
+
+volumes:
+  adbkeys:
+
+x-casaos:
+  architectures: [amd64]
+  main: tvbox-remote
+  author: androidbox
+  developer: androidbox
+  category: Utilities
+  icon: https://@SERVER_TS_NAME@:@DASH_HTTPS_PORT@/icon-192.png
+  title:
+    en_us: TV Box Remote
+  tagline:
+    en_us: Control the TV box from anywhere
+  description:
+    en_us: >
+      Live screen, remote, touchpad, typing, apps and system management for the Mortal T1 TV box.
+      Opens over Tailscale only.
+  hostname: @SERVER_TS_IP@
+  scheme: http
+  port_map: "@DASH_PORT@"
+  index: /

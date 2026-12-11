@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#C7CBD1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#23272D" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>TV Box Remote</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="ident">
+      <h1 id="model">TV box</h1>
+      <p class="sub"><span class="led" id="led" aria-hidden="true"></span><span id="conn">Connecting…</span></p>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" data-tab="remote" aria-current="page">Remote</button>
+      <button class="tab" data-tab="apps">Apps</button>
+      <button class="tab" data-tab="system">System</button>
+    </nav>
+  </header>
+
+  <!-- ===================== Remote ===================== -->
+  <main class="panel deck" id="tab-remote">
+    <section class="tube-wrap" aria-label="Live screen">
+      <div class="tube is-off" id="tube">
+        <iframe id="screen" title="Live screen of the TV box" allow="fullscreen" tabindex="-1"></iframe>
+        <div class="touch" id="touch" aria-label="Tap or drag here to touch the TV screen"></div>
+        <nav class="navstrip" aria-label="Navigation">
+          <button data-key="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button data-key="home" aria-label="Home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></button>
+          <button data-key="recents" aria-label="Recent apps"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+          <button data-act="apps-picker" aria-label="Open an app"><svg viewBox="0 0 24 24"><path d="M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z"/></svg></button>
+          <button data-act="fullscreen" aria-label="Leave full screen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </nav>
+        <div class="tube-off" id="tubeOff">
+          <p id="tubeOffText">Live view is off</p>
+          <button class="pill" data-act="screen-on">Turn on live view</button>
+        </div>
+      </div>
+      <div class="tube-bar">
+        <button class="switch" id="liveSwitch" role="switch" aria-checked="false" data-act="screen-toggle">
+          <span class="track" aria-hidden="true"><span class="knob"></span></span>Live view
+        </button>
+        <button class="pill" data-act="fullscreen">Full screen</button>
+        <a class="pill" href="/api/screenshot">Save screenshot</a>
+        <p class="now" id="now" hidden></p>
+      </div>
+
+      <div class="pad-wrap">
+        <div class="pad-head">
+          <h2 class="h3">Touchpad</h2>
+          <p class="hint" id="padHint">Moves the pointer on the TV. Tap to click, two-finger tap to go back, two fingers to scroll, press and hold to drag.</p>
+          <button class="pill small push mouse-only" id="captureMouse">Use my mouse</button>
+        </div>
+        <div class="pad" id="pad" tabindex="0" aria-label="Touchpad"></div>
+        <div class="pad-buttons">
+          <button class="key" data-btn="left">Click</button>
+          <button class="key" data-key="back">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="remote" aria-label="Remote control">
+      <div class="power-row">
+        <button class="key key-power" data-key="power" aria-label="Power (sleep or wake)">
+          <svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+        </button>
+        <button class="key" data-key="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+      </div>
+
+      <div class="dpad" role="group" aria-label="Navigation">
+        <button class="arc up" data-key="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button class="arc right" data-key="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="arc down" data-key="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="arc left" data-key="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="ok" data-key="ok">OK</button>
+      </div>
+
+      <div class="keys three">
+        <button class="key" data-key="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg><span>Back</span></button>
+        <button class="key" data-key="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
+        <button class="key" data-key="recents" aria-label="Open apps"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span>Open apps</span></button>
+      </div>
+
+      <div class="keys three">
+        <button class="key" data-key="rewind" aria-label="Rewind"><svg viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
+        <button class="key key-play" data-key="playpause" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM16 5v14M20 5v14"/></svg></button>
+        <button class="key" data-key="forward" aria-label="Fast forward"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
+      </div>
+
+      <div class="rocker" role="group" aria-label="Volume">
+        <button data-key="voldown" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+        <button data-key="mute" class="mute">Mute</button>
+        <button data-key="volup" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+      </div>
+
+      <div class="typer">
+        <label for="typeBox">Type on the TV</label>
+        <input id="typeBox" type="text" placeholder="Letters appear on the TV as you type" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="enter">
+        <p class="hint small">Select a text box on the TV first. Backspace deletes there too.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== Apps ===================== -->
+  <main class="panel wide" id="tab-apps" hidden>
+    <section aria-labelledby="appsTitle">
+      <div class="sec-head">
+        <h2 id="appsTitle">Apps</h2>
+        <p class="hint" id="appsHint"></p>
+        <button class="pill small push" id="manageApps" aria-pressed="false">Remove apps</button>
+      </div>
+      <div class="grid" id="apps"></div>
+    </section>
+
+    <section aria-labelledby="runTitle" class="block">
+      <div class="sec-head">
+        <h2 id="runTitle">Running now</h2>
+        <p class="hint" id="memLine"></p>
+        <button class="pill small push" data-act="close-all">Close all apps</button>
+      </div>
+      <ul class="running" id="running"></ul>
+    </section>
+
+    <section aria-labelledby="instTitle" class="block">
+      <div class="sec-head"><h2 id="instTitle">Install an app</h2></div>
+      <div class="install">
+        <label class="drop" id="drop">
+          <input type="file" id="apkFile" accept=".apk,application/vnd.android.package-archive">
+          <strong>Choose an APK file</strong>
+          <span>or drop it here</span>
+        </label>
+        <form class="from-url" id="urlForm">
+          <label for="apkUrl">Or install from a link</label>
+          <div class="row">
+            <input id="apkUrl" type="url" placeholder="https://…/app.apk" required>
+            <button class="pill solid" type="submit">Install</button>
+          </div>
+        </form>
+      </div>
+      <p class="hint" id="installState" role="status"></p>
+    </section>
+  </main>
+
+  <!-- ===================== System ===================== -->
+  <main class="panel wide" id="tab-system" hidden>
+    <div class="sys">
+      <section class="card" aria-labelledby="pwrTitle">
+        <h2 id="pwrTitle" class="h3">Power</h2>
+        <p class="big" id="pwrState">…</p>
+        <div class="row">
+          <button class="pill" data-power="sleep">Sleep</button>
+          <button class="pill" data-power="wake">Wake</button>
+          <button class="pill danger" data-power="reboot">Restart</button>
+        </div>
+        <p class="hint small">Use <b>Sleep</b> instead of switching the box off: the TV gets no signal, but Wi-Fi and Tailscale stay on so <b>Wake</b> works from anywhere. Unplugging it can only be undone at the box. After a restart or a power cut, the screen setup (including the bend) comes back by itself within a minute.</p>
+      </section>
+      <section class="card" aria-labelledby="stoTitle">
+        <h2 id="stoTitle" class="h3">Storage</h2>
+        <div id="storage"></div>
+        <button class="pill" data-act="free-storage">Free up space</button>
+        <p class="hint small">Clears app caches. Nothing you saved is deleted.</p>
+        <button class="pill" data-act="free-memory">Free memory</button>
+        <p class="hint small">Closes apps left running in the background. The app on screen, Tailscale and the bend keep running. Helps after using many apps; when the box is slow while watching, the processor is usually the limit (turning off <b>Bend the picture</b> and <b>Live view</b> frees the most).</p>
+      </section>
+      <section class="card span2" aria-labelledby="scrTitle">
+        <h2 id="scrTitle" class="h3">Screen</h2>
+        <p class="hint">Fit the picture to the TV here, then keep it as a preset. Apply a preset to switch between setups.</p>
+        <div class="row">
+          <button class="pill solid" id="scrRestore">Restore original picture</button>
+          <button class="pill" data-preset="hd">Back to HD (1080p)</button>
+        </div>
+        <div class="presets">
+          <h3 class="h4">Presets</h3>
+          <p class="hint small">A preset keeps everything on this card: resolution, interface size, picture size, edges and the bend.</p>
+          <ul class="preset-list" id="presetList"><li class="hint small">Loading…</li></ul>
+          <form class="preset-new" id="presetNew">
+            <input id="presetName" maxlength="40" placeholder="Name, e.g. CRT gaming" aria-label="New preset name" required>
+            <button class="pill solid" type="submit">Save current as a new preset</button>
+          </form>
+        </div>
+        <div class="scr-grid">
+          <label class="field">
+            <span>Output resolution</span>
+            <select id="scrMode"></select>
+          </label>
+          <div class="field">
+            <span>Interface size</span>
+            <div class="seg" id="scrUi" role="group" aria-label="Interface size">
+              <button data-ui="standard">Standard</button>
+              <button data-ui="larger">Larger</button>
+              <button data-ui="crt">Largest</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="scrSize">Picture width <output id="scrSizeOut">100%</output></label>
+            <div class="stepper">
+              <button class="pill small" data-step="scrSize" data-by="-1" aria-label="Narrower">−</button>
+              <input id="scrSize" type="range" min="50" max="100" step="1" value="100">
+              <button class="pill small" data-step="scrSize" data-by="1" aria-label="Wider">+</button>
+            </div>
+            <small class="hint">Shrink until nothing is cut off at the sides of the tube. Changes show on the TV as you drag.</small>
+          </div>
+          <div class="field">
+            <label for="scrHeight">Picture height <output id="scrHeightOut">100%</output></label>
+            <div class="stepper">
+              <button class="pill small" data-step="scrHeight" data-by="-1" aria-label="Shorter">−</button>
+              <input id="scrHeight" type="range" min="50" max="100" step="1" value="100">
+              <button class="pill small" data-step="scrHeight" data-by="1" aria-label="Taller">+</button>
+            </div>
+            <small class="hint">Higher fills the tube top to bottom, lower adds black bars.</small>
+          </div>
+          <div class="field">
+            <span>Quick shape for a 4:3 TV</span>
+            <div class="seg" id="scrShape" role="group" aria-label="Picture shape">
+              <button data-shape="fill">Fill the screen</button>
+              <button data-shape="bars">Keep shape (black bars)</button>
+            </div>
+          </div>
+        </div>
+        <div class="edges-head">
+          <h3 class="h4">Each edge</h3>
+          <select id="patternWhich" aria-label="Test pattern">
+            <option value="card">Test card</option>
+            <option value="grid">Grid</option>
+            <option value="edges">Edge frames</option>
+          </select>
+          <button class="pill solid" id="patternOn">Show test pattern</button>
+          <button class="pill" id="patternOff">Hide test pattern</button>
+        </div>
+        <p class="hint small">The dark box is everything the box can output; the red outline is your picture. Drag a corner or an edge bar, or the middle to move the whole picture; the TV follows as you drag. Tap a handle and use the arrow keys for single steps (Shift for five). Test pattern: red is the picture edge, yellow 5% in, blue 10% in.</p>
+        <div class="frame" id="frame" tabindex="0" aria-label="Picture position on the TV. Arrow keys move the selected handle.">
+          <div class="pic" id="pic">
+            <span class="hdl move" data-h="move" aria-hidden="true"></span>
+            <span class="hdl edge-t" data-h="t"></span><span class="hdl edge-b" data-h="b"></span>
+            <span class="hdl edge-l" data-h="l"></span><span class="hdl edge-r" data-h="r"></span>
+            <span class="hdl c tl" data-h="tl"></span><span class="hdl c tr" data-h="tr"></span>
+            <span class="hdl c bl" data-h="bl"></span><span class="hdl c br" data-h="br"></span>
+          </div>
+        </div>
+        <div class="place-grid">
+          <div class="edges" id="edges">
+            <div class="edge" data-edge="t"><span>Top</span><button class="pill small" data-by="-1" aria-label="Top edge out">Out</button><output>0%</output><button class="pill small" data-by="1" aria-label="Top edge in">In</button></div>
+            <div class="edge" data-edge="b"><span>Bottom</span><button class="pill small" data-by="-1" aria-label="Bottom edge out">Out</button><output>0%</output><button class="pill small" data-by="1" aria-label="Bottom edge in">In</button></div>
+            <div class="edge" data-edge="l"><span>Left</span><button class="pill small" data-by="-1" aria-label="Left edge out">Out</button><output>0%</output><button class="pill small" data-by="1" aria-label="Left edge in">In</button></div>
+            <div class="edge" data-edge="r"><span>Right</span><button class="pill small" data-by="-1" aria-label="Right edge out">Out</button><output>0%</output><button class="pill small" data-by="1" aria-label="Right edge in">In</button></div>
+          </div>
+          <div class="placepad" id="placePad" role="group" aria-label="Move or resize the picture">
+            <span></span><button class="pill small" data-move="0,-1" aria-label="Move up">&uarr;</button><span></span>
+            <button class="pill small" data-move="-1,0" aria-label="Move left">&larr;</button><span class="pad-mid">Move</span><button class="pill small" data-move="1,0" aria-label="Move right">&rarr;</button>
+            <span></span><button class="pill small" data-move="0,1" aria-label="Move down">&darr;</button><span></span>
+            <button class="pill small span3" data-grow="1">Grow</button>
+            <button class="pill small span3" data-grow="-1">Shrink</button>
+          </div>
+        </div>
+        <p class="hint small">Each edge shows the gap between it and the edge of the full output. Nothing is kept until you save a preset (Update, or Save current as a new preset).</p>
+        <button class="pill" id="edgesReset">Use the full output</button>
+        <div class="edges-head warp-head">
+          <h3 class="h4">Bend the picture</h3>
+          <span class="hint small" id="warpState">Off</span>
+          <button class="pill solid" id="warpOn">Turn on</button>
+          <button class="pill" id="warpOff">Turn off</button>
+        </div>
+        <p class="hint small">Shapes the whole screen to the tube: drag the <b>round corners</b> anywhere, drag the <b>square on each edge</b> to curve that edge in or out, drag the middle to move it. Tap a handle and use the arrows below or the arrow keys for single steps (Shift for five). While it's on, it replaces the size and edge settings above; turning it off puts those back.</p>
+        <div class="wframe" id="wframe" tabindex="0" aria-label="Picture shape on the TV. Arrow keys move the selected handle.">
+          <div class="wout" id="wout">
+            <svg id="wsvg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+              <path id="wgrid" class="wgrid" d=""/><path id="wshape" class="wshape" d=""/>
+            </svg>
+            <span class="wh wmove" data-w="move"></span>
+            <span class="wh wbow" data-w="b0" title="Curve the top edge"></span><span class="wh wbow" data-w="b1" title="Curve the right edge"></span>
+            <span class="wh wbow" data-w="b2" title="Curve the bottom edge"></span><span class="wh wbow" data-w="b3" title="Curve the left edge"></span>
+            <span class="wh wc" data-w="c0" title="Top-left corner"></span><span class="wh wc" data-w="c1" title="Top-right corner"></span>
+            <span class="wh wc" data-w="c2" title="Bottom-right corner"></span><span class="wh wc" data-w="c3" title="Bottom-left corner"></span>
+          </div>
+        </div>
+        <div class="place-grid">
+          <div class="wtools">
+            <div class="row wundo">
+              <button class="pill small" id="wUndo" disabled>&#8630; Undo</button>
+              <button class="pill small" id="wRedo" disabled>Redo &#8631;</button>
+              <p class="wsel">Selected: <b id="wSelName">whole picture</b></p>
+            </div>
+            <div class="row">
+              <button class="pill small" data-wrot="-1">Rotate &#8634;</button>
+              <button class="pill small" data-wrot="1">Rotate &#8635;</button>
+              <button class="pill small" data-wscale="1">Bigger</button>
+              <button class="pill small" data-wscale="-1">Smaller</button>
+            </div>
+            <div class="field wround">
+              <label for="wRound">Round corners <output id="wRoundOut">0%</output></label>
+              <div class="stepper">
+                <button class="pill small" data-wround="-0.5" aria-label="Less rounded">−</button>
+                <input id="wRound" type="range" min="0" max="40" step="0.5" value="0">
+                <button class="pill small" data-wround="0.5" aria-label="More rounded">+</button>
+              </div>
+            </div>
+            <div class="row">
+              <button class="pill small" id="warpFlat">Straighten edges</button>
+              <button class="pill small" id="warpReset">Reset to a rectangle</button>
+            </div>
+          </div>
+          <div class="placepad" id="wPad" role="group" aria-label="Nudge the selected handle">
+            <span></span><button class="pill small" data-wn="0,-1" aria-label="Nudge up">&uarr;</button><span></span>
+            <button class="pill small" data-wn="-1,0" aria-label="Nudge left">&larr;</button><span class="pad-mid">Nudge</span><button class="pill small" data-wn="1,0" aria-label="Nudge right">&rarr;</button>
+            <span></span><button class="pill small" data-wn="0,1" aria-label="Nudge down">&darr;</button><span></span>
+          </div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="secTitle">
+        <h2 id="secTitle" class="h3">Security</h2>
+        <dl class="facts" id="security"></dl>
+      </section>
+      <section class="card" aria-labelledby="netTitle">
+        <h2 id="netTitle" class="h3">Network</h2>
+        <dl class="facts" id="network"></dl>
+      </section>
+      <section class="card span2" aria-labelledby="devTitle">
+        <h2 id="devTitle" class="h3">Device</h2>
+        <dl class="facts" id="device"></dl>
+      </section>
+    </div>
+    <p class="signout"><button class="link" data-act="logout">Sign out</button></p>
+  </main>
+
+  <footer class="foot">
+    <p>Keyboard on the Remote tab: arrows to move, Enter for OK, Backspace for Back, H for Home, Space to play or pause.</p>
+  </footer>
+
+  <dialog class="picker" id="picker" aria-labelledby="pickerTitle">
+    <div class="sec-head">
+      <h2 id="pickerTitle" class="h3">Open an app</h2>
+      <button class="pill small push" id="pickerClose">Close</button>
+    </div>
+    <div class="grid" id="pickerApps"></div>
+  </dialog>
+
+  <dialog class="confirm" id="keepRes">
+    <h2 class="h3">Keep this resolution?</h2>
+    <p>If the TV shows a picture, keep it. Otherwise it switches back by itself in <strong id="keepSecs">15</strong> seconds.</p>
+    <div class="row">
+      <button class="pill solid" id="keepYes">Keep</button>
+      <button class="pill" id="keepNo">Switch back</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# downloads, build output and anything binary/secret stays out of git
+.cache/
+__pycache__/
+*.apk
+*.idsig
+*.jks
+*.etl
+*.pcapng
+server/tvbox-remote/data/
+.env
+config.env
+*.pass

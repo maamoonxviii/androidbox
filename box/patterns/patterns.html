@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- CRT calibration patterns for the JVC 14" (4:3) behind a 16:9 HDMI-to-SCART converter.
+     Drawn at 1440x1080 in tube proportions (4:3); make-patterns.sh stretches them to 1920x1080 so the
+     converter's squeeze puts them back to round circles and square grid boxes on the tube.
+     Open with #card or #grid. Lines are thick with rounded ends so they stay visible on soft edges. -->
+<meta charset="utf-8">
+<style>html, body { margin: 0; background: #000; } canvas { display: block; }</style>
+<canvas id="c" width="1440" height="1080"></canvas>
+<script>
+const W = 1440, H = 1080, cv = document.getElementById('c'), g = cv.getContext('2d');
+const kind = location.hash.slice(1) || 'card';
+g.lineCap = 'round'; g.lineJoin = 'round';
+const font = (px, w = 600) => `${w} ${px}px "Segoe UI", "Bahnschrift", Arial, sans-serif`;
+function line(x1, y1, x2, y2, c, w) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+function circle(x, y, r, c, w) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); }
+function text(s, x, y, px, c, align = 'center', w = 600) { g.font = font(px, w); g.fillStyle = c; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+
+g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+
+// --- crosshatch: 16 x 12 squares (90 px), the classic convergence/geometry grid ---
+const GRID = '#b8b8b8';
+for (let i = 1; i < 16; i++) line(i * 90, 0, i * 90, H, GRID, 4);
+for (let j = 1; j < 12; j++) line(0, j * 90, W, j * 90, GRID, 4);
+// dots at the crossings help line up the three colour beams
+g.fillStyle = '#fff';
+for (let i = 1; i < 16; i++) for (let j = 1; j < 12; j++) { g.beginPath(); g.arc(i * 90, j * 90, 4.5, 0, Math.PI * 2); g.fill(); }
+
+// --- edge rulers: tick every 1% of width/height, longer at 5%, labelled at 5% and 10% ---
+// Tells you exactly how much of each side the tube hides.
+function rulers() {
+  for (let p = 1; p <= 12; p++) {
+    const long = p % 5 === 0, len = long ? 34 : 18, c = p <= 2 ? '#ff5a4f' : p <= 5 ? '#ffd23f' : '#7fc4ff', w = long ? 6 : 4;
+    const x = W * p / 100, y = H * p / 100;
+    // placed between the circles so nothing overlaps: sides at 1/3, 1/2, 2/3 of the height, top/bottom at 1/3, 2/3
+    for (const t of [1 / 3, 0.5, 2 / 3]) { line(x, H * t - len, x, H * t + len, c, w); line(W - x, H * t - len, W - x, H * t + len, c, w); }
+    for (const t of [1 / 3, 2 / 3]) { line(W * t - len, y, W * t + len, y, c, w); line(W * t - len, H - y, W * t + len, H - y, c, w); }
+    if (long) {
+      for (const t of [1 / 3, 2 / 3]) {
+        text(`${p}`, x, H * t - 62, 30, c); text(`${p}`, W - x, H * t - 62, 30, c);
+        const sx = t < 0.5 ? -62 : 62, al = t < 0.5 ? 'right' : 'left'; // labels on the outer side, clear of the circle
+        text(`${p}`, W * t + sx, y, 30, c, al); text(`${p}`, W * t + sx, H - y, 30, c, al);
+      }
+    }
+  }
+  // the picture edge itself: a thick white frame with rounded corners like the tube
+  g.strokeStyle = '#fff'; g.lineWidth = 10; g.beginPath(); g.roundRect(5, 5, W - 10, H - 10, 60); g.stroke();
+}
+rulers();
+
+// --- circles: big centre one and four corner ones (shape and linearity) ---
+const CW = '#ffffff';
+circle(W / 2, H / 2, H * 0.42, CW, 6);
+for (const [x, y] of [[W / 6, H / 6], [W * 5 / 6, H / 6], [W / 6, H * 5 / 6], [W * 5 / 6, H * 5 / 6]]) circle(x, y, H * 0.11, CW, 5);
+line(W / 2 - 40, H / 2, W / 2 + 40, H / 2, '#fff', 5); line(W / 2, H / 2 - 40, W / 2, H / 2 + 40, '#fff', 5);
+
+if (kind === 'card') {
+  // Inside the big circle: everything for picture quality, on a black panel.
+  const R = H * 0.42 - 8;
+  g.save(); g.beginPath(); g.arc(W / 2, H / 2, R, 0, Math.PI * 2); g.clip();
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const L = W / 2 - 330, Wd = 660;
+
+  // 1. Sharpness: vertical line bursts, coarse to fine (black/white pairs of 8, 6, 4, 3, 2 px)
+  let x = L, y = 210;
+  for (const p of [8, 6, 4, 3, 2]) {
+    const bw = Wd / 5;
+    for (let k = 0; k < bw; k += p * 2) { g.fillStyle = '#fff'; g.fillRect(x + k, y, Math.min(p, bw - k), 90); }
+    x += bw;
+  }
+  text('sharpness: coarse → fine', W / 2, y - 26, 26, '#bbb', 'center', 500);
+
+  // 2. Colour bars (75%, EBU order)
+  y = 330;
+  const bars = ['#bfbfbf', '#bfbf00', '#00bfbf', '#00bf00', '#bf00bf', '#bf0000', '#0000bf', '#000000'];
+  bars.forEach((c, i) => { g.fillStyle = c; g.fillRect(L + i * Wd / 8, y, Wd / 8 + 1, 130); });
+
+  // 3. Grey steps 0-100% (11 steps)
+  y = 480;
+  for (let i = 0; i <= 10; i++) { const v = Math.round(255 * i / 10); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(L + i * Wd / 11, y, Wd / 11 + 1, 110); }
+  text('0%', L + Wd / 22, y + 135, 24, '#bbb', 'center', 500); text('100%', L + Wd - Wd / 22, y + 135, 24, '#bbb', 'center', 500);
+
+  // 4. Black level (PLUGE-style): on black, patches 2% and 5% above black.
+  //    Brightness is right when 5% is just visible and 2% is not.
+  y = 660;
+  const pl = [[0.02, '2%'], [0.05, '5%']];
+  pl.forEach(([lv, lab], i) => {
+    const v = Math.round(255 * lv); // 2% / 5% of white, above the pure black around it
+    g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(W / 2 - 300 + i * 170, y, 130, 110);
+    text(lab, W / 2 - 235 + i * 170, y + 135, 24, '#888', 'center', 500);
+  });
+  // 5. White level: 95% and 100% white side by side (contrast is right when both are distinct)
+  [[0.95, '95%'], [1, '100%']].forEach(([lv, lab], i) => {
+    const v = Math.round(255 * lv); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(W / 2 + 40 + i * 140, y, 130, 110);
+    text(lab, W / 2 + 105 + i * 140, y + 135, 24, '#888', 'center', 500);
+  });
+  text('black level', W / 2 - 150, y - 26, 24, '#bbb', 'center', 500);
+  text('white level', W / 2 + 175, y - 26, 24, '#bbb', 'center', 500);
+  g.restore();
+  circle(W / 2, H / 2, H * 0.42, CW, 6);
+}
+document.title = 'ready';
+</script>
